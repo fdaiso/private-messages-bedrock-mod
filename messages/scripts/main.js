@@ -327,38 +327,33 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
       },
       (origin, teamName, message) => {
         let playerList = [];
-        let colorCode = "";
-        for (const player of world.getAllPlayers()) {
-          // check if §
-          // normalize the 
-          let teamTag = player.getTags().find((tag) => checkTag(tag) && normalizeName(tag).toLowerCase() === normalizeName(teamName).toLowerCase());
-          
-          if (teamTag) {
-            playerList.push(player);
-            if (teamTag.startsWith("*")) {
-              colorCode = teamTag.substring(1,3); 
-            } else  {
-              colorCode = teamTag.substring(0,2);
-            }
-          }
-        }
-        let leaderStatus = origin.sourceEntity.getTags().find((tag) => (tag.startsWith("*§") && tag.substring(3) === teamName));
-        if (!leaderStatus) {
-          leaderStatus = "";
-        } else {
-          leaderStatus = "§l{TEAM LEADER} ";
-        }
-        
-        if (playerList.length === 0) {
-          return {
+        const player = origin.sourceEntity;
+        const worldTeamList = world.getDynamicPropertyIds();
+        if (!worldTeamList.includes(teamName)) return {
             status: CustomCommandStatus.Failure,
             message: `Team [${teamName}] isn't a valid team`
           }
+
+        for (const targetPlayer of world.getAllPlayers()) {
+          const targetPlayerTeamList = targetPlayer.getDynamicPropertyIds();
+
+          if (targetPlayerTeamList.includes(teamName)) {
+            playerList.push(targetPlayer);
+          }
         }
-        const teamList = playerList.map((player) => player.name).join(", ");
+
+        const leaderStatus = JSON.parse(player.getDynamicProperty(teamName))[0];
+        let leaderAlert = "";
+        const colorCode = JSON.parse(player.getDynamicProperty(teamName))[1];
+
+        if (leaderStatus !== "Leader") {
+          leaderAlert = "";
+        } else {
+          leaderAlert = "§l{TEAM LEADER} ";
+        }
+        
         system.run(() => {
-          // origin.sourceEntity.sendMessage(`§7§oYou have successfully sent "${message}" to${colorCode} [${teamName}]§r Players sent to: ${teamList}`);
-          playerList.forEach((player) => player.sendMessage(`${leaderStatus}<${origin.sourceEntity.name}>§r -> ${colorCode} [${teamName}]: ${message}`));
+          playerList.forEach((playerToMessage) => playerToMessage.sendMessage(`${leaderAlert}<${player.name}>§r -> ${colorCode} [${teamName}]: ${message}`));
         })
         return { status: CustomCommandStatus.Success };
       }
