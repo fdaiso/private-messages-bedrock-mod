@@ -168,6 +168,12 @@ function isPlayerLeader(player,teamTag) {
     return true;
   }
 }
+
+function generateUUID() {
+  //lwky js make your own atp
+  const hexadecimal = "abcdef1234567890";
+  return hexadecimal;
+}
 /*
 function isPlayerTeam(player, teamTag) {
   const playerTeamTag = player.getTags().find((tag) => tag.startsWith("*§") && tag.substring(3).toLowerCase() === teamTag.toLowerCase());
@@ -194,29 +200,19 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           ]
       },
       (origin, teamName, color) => {
-        if (teamName.includes("§") || teamName.includes("*")) return {
-          status: CustomCommandStatus.Failure,
-          message: `Illegal symbols in "${teamName}".`
-        }
-        if (teamName.includes("Enabled")|| teamName.includes("optOut")) return {
-          status: CustomCommandStatus.Failure,
-          message: `Illegal words in "${teamName}".`
-        }
-        const teamSet = new Set();
-        for (const player of world.getAllPlayers()) {
-          player.getTags().forEach(tag => {
-            teamSet.add(normalizeName(tag).toLowerCase());
-          });
-        }
-        if (teamSet.has(teamName.toLowerCase()) || (teamSet.has(teamName.substring(2).toLowerCase()) && teamName.includes("§"))) 
-        return { status: CustomCommandStatus.Failure, 
-          message: "team already exists" }
-        let colorCode = colorMap.get(color);
-        if (!colorCode) {
-          colorCode = "§f";
-        }
+        // checks if team name already exists, the only check we need since nothing else is used to find teams
+        if (world.getDynamicPropertyIds().includes(teamName))
+          return { status: CustomCommandStatus.Failure, 
+          message: "Team already exists" }
+        const instPlayer = origin.sourceEntity;
+        const teamUUID = generateUUID();
+        const playerTeamArray = ["Leader",colorMap.get(color),teamUUID]; 
+        const worldTeamArray = [teamUUID]; 
+        world.setDynamicProperty(teamName,JSON.stringify(worldTeamArray));
+        instPlayer.setDynamicProperty(teamName,JSON.stringify(playerTeamArray));
+        const parsedData = JSON.parse(instPlayer.getDynamicProperty(teamName));
+        const colorCode = parsedData[1];
         system.run(() => {
-          origin.sourceEntity.addTag("*"+colorCode+teamName);
           origin.sourceEntity.sendMessage(`You have successfully created ${colorCode}[${teamName}]§r`);
         })
         return { status: CustomCommandStatus.Success };
