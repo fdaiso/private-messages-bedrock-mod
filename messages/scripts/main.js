@@ -88,7 +88,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
             if (!matchedPlayer) {
               return {
                 status: CustomCommandStatus.Failure,
-                message: `Player "${searchName}" could not be found online.`
+                message: `Player "${searchName}" could not be found online`
               };
             }
             const senderName = origin.sourceEntity?.name ?? "Server";
@@ -238,7 +238,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         const teamData = JSON.parse(player.getDynamicProperty(teamName));
         if (!teamData) return {
           status: CustomCommandStatus.Failure,
-          message: `[${teamName}] doesn't exist.`
+          message: `[${teamName}] doesn't exist`
         }
         // [0] - member/leader, [1] = colorCode, [2] = uuid
         if (!teamData[0] === "Leader") return {
@@ -248,16 +248,16 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         const targetPlayer = searchPlayer(playerName);
         if (!targetPlayer) return {
           status: CustomCommandStatus.Failure,
-          message: `Player "${playerName}" is not online.`
+          message: `Player "${playerName}" is not online`
         }
         const colorCode = teamData[1];
         if (targetPlayer.getDynamicProperty(teamName)) return {
           status: CustomCommandStatus.Failure, 
-          message: `You are already in [${teamName}].` 
+          message: `You are already in [${teamName}]` 
         };
         targetPlayer.setDynamicProperty(teamName,);
         system.run(() => {
-          targetPlayer.sendMessage(`You have been added to ${colorCode}[${teamName}]§r.`);
+          targetPlayer.sendMessage(`You have been added to ${colorCode}[${teamName}]§r`);
           player.sendMessage(`§7§oYou have successfully added ${targetPlayer.name} to ${colorCode}[${teamName}]§7§o.§r`);
         })
         return { status: CustomCommandStatus.Success };
@@ -282,12 +282,12 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         const leaderTag = player.getTags().find((tag) => tag === ("*" + teamName) || (tag.startsWith("*§") && tag.substring(3) === teamName))
         if (!leaderTag) return {
           status: CustomCommandStatus.Failure,
-          message: `You dont own [${teamName}] or it doesn't exist.`
+          message: `You dont own [${teamName}] or it doesn't exist`
         }
         const targetPlayer = searchPlayer(playerName);
         if (!targetPlayer) return {
           status: CustomCommandStatus.Failure,
-          message: `Player "${playerName}" is not online.`
+          message: `Player "${playerName}" is not online`
         }
         let colorCode = leaderTag.substring(1,3);
         
@@ -297,15 +297,15 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
 
         if (targetPlayer.hasTag("*"+colorCode+teamName)) return { 
           status: CustomCommandStatus.Failure, 
-          message: `Target player is you. Use chat:leave [${teamName}] instead.` };
+          message: `Target player is you. Use chat:leave [${teamName}] instead` };
         if (!targetPlayer.hasTag(colorCode+teamName)) return { 
           status: CustomCommandStatus.Failure, 
-          message: `Target player is not in [${teamName}].` };
+          message: `Target player is not in [${teamName}]` };
         system.run(() => {
           targetPlayer.removeTag(leaderTag.substring(1));
 
-          targetPlayer.sendMessage(`You have been removed from ${colorCode}[${teamName}].`);
-          player.sendMessage(`You have successfully removed ${targetPlayer.name} from ${colorCode}[${teamName}]§r.`);
+          targetPlayer.sendMessage(`You have been removed from ${colorCode}[${teamName}]`);
+          player.sendMessage(`You have successfully removed ${targetPlayer.name} from ${colorCode}[${teamName}]§r`);
         })
         return { status: CustomCommandStatus.Success };
       }
@@ -352,7 +352,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         if (playerList.length === 0) {
           return {
             status: CustomCommandStatus.Failure,
-            message: `Team [${teamName}] isn't a valid team.`
+            message: `Team [${teamName}] isn't a valid team`
           }
         }
         const teamList = playerList.map((player) => player.name).join(", ");
@@ -386,7 +386,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         const colorCode = matchedTag.substring(matchedTag.indexOf("§"),matchedTag.indexOf("§")+2);
         if (!matchedTag) return{
           status: CustomCommandStatus.Failure,
-          message: `You aren't in [${teamName}].`,
+          message: `You aren't in [${teamName}]`,
         }
         const isLeader = matchedTag.startsWith("*");
 
@@ -395,12 +395,12 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
             for (const memPlayer of world.getAllPlayers()) {
               if (memPlayer.hasTag(matchedTag.substring(1))) {
                 memPlayer.removeTag(matchedTag.substring(1));
-                memPlayer.sendMessage(`Team has been disbanded by ${player.name}.`);
+                memPlayer.sendMessage(`Team has been disbanded by ${player.name}`);
               }
             }
           } 
           player.removeTag(matchedTag);
-          player.sendMessage(`You have successfully been removed from ${colorCode}[${teamName}]§r.`);
+          player.sendMessage(`You have successfully been removed from ${colorCode}[${teamName}]§r`);
         })
         return { status: CustomCommandStatus.Success };
       }
@@ -447,15 +447,15 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
               for (const memPlayer of world.getAllPlayers()) {
                 if (memPlayer.hasTag(tag.substring(1))) {
                   memPlayer.removeTag(tag.substring(1));
-                  memPlayer.sendMessage(`${tag.substring(1)} has been disbanded by ${player.name}.`);
+                  memPlayer.sendMessage(`${tag.substring(1)} has been disbanded by ${player.name}`);
                 }
               }
 
             }
             player.removeTag(tag);
-            player.sendMessage(`You have successfully been removed from ${tag}.`);
+            player.sendMessage(`You have successfully been removed from ${tag}`);
           }
-          origin.sourceEntity.sendMessage(`You have successfully been removed from all teams.`);
+          origin.sourceEntity.sendMessage(`You have successfully been removed from all teams`);
         })
         return { status: CustomCommandStatus.Success };
       }
