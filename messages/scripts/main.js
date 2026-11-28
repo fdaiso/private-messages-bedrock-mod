@@ -234,28 +234,28 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
       (origin, teamName, playerName) => {
         const player = origin.sourceEntity;
         if (!(player instanceof Player)) return { status: CustomCommandStatus.Failure, message: "Only players can run this command." };
-        // the line below checks if the player has the leader tag for authentification
         const teamData = JSON.parse(player.getDynamicProperty(teamName));
+        const memberTeamArray = ["Member",teamData[1],teamData[2]];
         if (!teamData) return {
           status: CustomCommandStatus.Failure,
           message: `[${teamName}] doesn't exist`
         }
         // [0] - member/leader, [1] = colorCode, [2] = uuid
-        if (!teamData[0] === "Leader") return {
+        if (teamData[0] !== "Leader") return {
           status: CustomCommandStatus.Failure,
           message: `You don't own [${teamName}]`
         }
         const targetPlayer = searchPlayer(playerName);
         if (!targetPlayer) return {
           status: CustomCommandStatus.Failure,
-          message: `Player "${playerName}" is not online`
+          message: `Player "${targetPlayer}" is not online`
         }
         const colorCode = teamData[1];
         if (targetPlayer.getDynamicProperty(teamName)) return {
           status: CustomCommandStatus.Failure, 
           message: `You are already in [${teamName}]` 
         };
-        targetPlayer.setDynamicProperty(teamName,);
+        targetPlayer.setDynamicProperty(teamName,JSON.stringify(memberTeamArray));
         system.run(() => {
           targetPlayer.sendMessage(`You have been added to ${colorCode}[${teamName}]§r`);
           player.sendMessage(`§7§oYou have successfully added ${targetPlayer.name} to ${colorCode}[${teamName}]§7§o.§r`);
