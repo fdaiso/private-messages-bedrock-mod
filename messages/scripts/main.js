@@ -204,13 +204,13 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         if (world.getDynamicPropertyIds().includes(teamName))
           return { status: CustomCommandStatus.Failure, 
           message: "Team already exists" }
-        const instPlayer = origin.sourceEntity;
+        const player = origin.sourceEntity;
         const teamUUID = generateUUID();
         const playerTeamArray = ["Leader",colorMap.get(color),teamUUID]; 
         const worldTeamArray = [teamUUID]; 
         world.setDynamicProperty(teamName,JSON.stringify(worldTeamArray));
-        instPlayer.setDynamicProperty(teamName,JSON.stringify(playerTeamArray));
-        const parsedData = JSON.parse(instPlayer.getDynamicProperty(teamName));
+        player.setDynamicProperty(teamName,JSON.stringify(playerTeamArray));
+        const parsedData = JSON.parse(player.getDynamicProperty(teamName));
         const colorCode = parsedData[1];
         system.run(() => {
           origin.sourceEntity.sendMessage(`You have successfully created ${colorCode}[${teamName}]§r`);
