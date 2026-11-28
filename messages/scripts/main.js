@@ -235,28 +235,30 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         const player = origin.sourceEntity;
         if (!(player instanceof Player)) return { status: CustomCommandStatus.Failure, message: "Only players can run this command." };
         // the line below checks if the player has the leader tag for authentification
-        const leaderTag = player.getTags().find((tag) => tag === ("*" + teamName) || (tag.startsWith("*§") && tag.substring(3) === teamName))
-        if (!leaderTag) return {
+        const teamData = JSON.parse(player.getDynamicProperty(teamName));
+        if (!teamData) return {
           status: CustomCommandStatus.Failure,
-          message: `You dont own [${teamName}] or it doesn't exist.`
+          message: `[${teamName}] doesn't exist.`
+        }
+        // [0] - member/leader, [1] = colorCode, [2] = uuid
+        if (!teamData[0] === "Leader") return {
+          status: CustomCommandStatus.Failure,
+          message: `You don't own [${teamName}]`
         }
         const targetPlayer = searchPlayer(playerName);
         if (!targetPlayer) return {
           status: CustomCommandStatus.Failure,
           message: `Player "${playerName}" is not online.`
         }
-        let colorCode = leaderTag.substring(1,3);
-        if (!colorCode.includes("§")) {
-          colorCode = "";
-        }
-        if (targetPlayer.hasTag(teamName) || targetPlayer.hasTag("*" + teamName)) // gng what does this even do bro 
-        return { status: CustomCommandStatus.Failure, 
-          message: `You are already in [${teamName}].` };
+        const colorCode = teamData[1];
+        if (targetPlayer.getDynamicProperty(teamName)) return {
+          status: CustomCommandStatus.Failure, 
+          message: `You are already in [${teamName}].` 
+        };
+        targetPlayer.setDynamicProperty(teamName,);
         system.run(() => {
-          targetPlayer.addTag(leaderTag.substring(1));
-
           targetPlayer.sendMessage(`You have been added to ${colorCode}[${teamName}]§r.`);
-          player.sendMessage(`§7§oYou have successfully added ${targetPlayer.name} to ${colorCode}[${teamName}]§r.`);
+          player.sendMessage(`§7§oYou have successfully added ${targetPlayer.name} to ${colorCode}[${teamName}]§7§o.§r`);
         })
         return { status: CustomCommandStatus.Success };
       }
