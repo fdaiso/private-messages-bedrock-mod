@@ -42,7 +42,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
                 player.sendMessage("§e/chat:dm <target> <message> §7- Privately messages a player");
                 player.sendMessage("§e/chat:create <teamName> [color] §7- Creates a team with you as a leader with an optional color");
                 player.sendMessage("§e/chat:add <teamName> <playerName> §7- Adds an online player to your team §o(Leaders only)§r§7");
-                player.sendMessage("§e/chat:remove <teamName> <playerName> §7- Removes an online player from your team §o(Leaders only)§r§7");
+                player.sendMessage("§e/chat:kick <teamName> <playerName> §7- Kicks an online player from your team §o(Leaders only)§r§7");
                 player.sendMessage("§e/chat:tm <teamName> <message> §7- Sends a private message to your team");
                 player.sendMessage("§e/chat:leave <teamName> §7- Leaves a team §o(Disbands it if you're the leader)§r§7");
                 player.sendMessage("§e/chat:leaveall §7- Leaves or disbands all teams you are in");
@@ -266,8 +266,8 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
 system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
   customCommandRegistry.registerCommand(
       {
-          name: "chat:remove",
-          description: "Removes an online player from your team",
+          name: "chat:kick",
+          description: "Kicks an online player from your team",
           permissionLevel: CommandPermissionLevel.Any,
           cheatsRequired: false,
           mandatoryParameters: [
@@ -316,8 +316,8 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
 
         system.run(() => {
           targetPlayer.setDynamicProperty(teamName,undefined);
-          targetPlayer.sendMessage(`You have been removed from ${colorCode}[${teamName}]`);
-          player.sendMessage(`You have successfully removed ${targetPlayer.name} from ${colorCode}[${teamName}]§r`);
+          targetPlayer.sendMessage(`You have been kicked from ${colorCode}[${teamName}]`);
+          player.sendMessage(`You have successfully kicked ${targetPlayer.name} from ${colorCode}[${teamName}]§r`);
         })
         return { status: CustomCommandStatus.Success };
       }
