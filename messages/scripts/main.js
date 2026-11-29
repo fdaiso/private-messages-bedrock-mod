@@ -32,28 +32,28 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
             if (!(player instanceof Player)) {
                 return {
                     status: CustomCommandStatus.Failure,
-                    message: "Only players can run this command.",
+                    message: "Only players can run this command",
                 };
             }
 
             system.run(() => {
               if (!colorhelp) {
                 player.sendMessage(`§l=== Private Chat & Team Commands Help ===`);
-                player.sendMessage("§e/chat:help §7- Displays this help menu.");
-                player.sendMessage("§e/chat:dm <target> <message> §7- Privately messages a player.");
-                player.sendMessage("§e/chat:create <teamName> [color] §7- Creates a team with you as a leader with an optional color.");
-                player.sendMessage("§e/chat:add <teamName> <playerName> §7- Adds an online player to your team §o(Leaders only)§r§7.");
-                player.sendMessage("§e/chat:remove <teamName> <playerName> §7- Removes an online player from your team §o(Leaders only)§r§7.");
-                player.sendMessage("§e/chat:tm <teamName> <message> §7- Sends a private message to your team.");
-                player.sendMessage("§e/chat:leave <teamName> §7- Leaves a team §o(Disbands it if you're the leader)§r§7.");
-                player.sendMessage("§e/chat:leaveall §7- Leaves or disbands all teams you are in.");
-                player.sendMessage("§e/chat:teamlist §7- Lists your teams §o(* indicates you are the leader)§r§7.");
-                player.sendMessage("§e/chat:listplayers <teamName> §7- Lists online members in a team.");
+                player.sendMessage("§e/chat:help §7- Displays this help menu");
+                player.sendMessage("§e/chat:dm <target> <message> §7- Privately messages a player");
+                player.sendMessage("§e/chat:create <teamName> [color] §7- Creates a team with you as a leader with an optional color");
+                player.sendMessage("§e/chat:add <teamName> <playerName> §7- Adds an online player to your team §o(Leaders only)§r§7");
+                player.sendMessage("§e/chat:remove <teamName> <playerName> §7- Removes an online player from your team §o(Leaders only)§r§7");
+                player.sendMessage("§e/chat:tm <teamName> <message> §7- Sends a private message to your team");
+                player.sendMessage("§e/chat:leave <teamName> §7- Leaves a team §o(Disbands it if you're the leader)§r§7");
+                player.sendMessage("§e/chat:leaveall §7- Leaves or disbands all teams you are in");
+                player.sendMessage("§e/chat:teamlist §7- Lists your teams §o(* indicates you are the leader)§r§7");
+                player.sendMessage("§e/chat:listplayers <teamName> §7- Lists online members in a team");
                 
                 player.sendMessage("§b§l--- Short Player Name Feature ---");
                 player.sendMessage("§7Commands like §fchat:dm§7 and §fchat:add§7 feature smart lookup:");
-                player.sendMessage("§7§fSuffix/Last Letter: §7If a player's name contains an underscore (e.g. §eplayer_a§7), you can type just §ea§7.");
-                player.sendMessage("§7§fDot Conversion: §7Typing a dot (§eA.2§7) automatically maps to parentheses for a player. (§eA(2)§7).");
+                player.sendMessage("§7§fSuffix/Last Letter: §7If a player's name contains an underscore (e.g. §eplayer_a§7), you can type just §ea§7");
+                player.sendMessage("§7§fDot Conversion: §7Typing a dot (§eA.2§7) automatically maps to parentheses for a player. (§eA(2)§7)");
               } else {
                 player.sendMessage("§0Black §1Dark Blue §2Dark Green §3Dark Aqua §4Dark Red §5Dark Purple §6Gold §7Gray §8Dark Gray §9Blue §aGreen §bAqua §cRed §dLight Purple §eYellow §fWhite §gMinecoin Gold §hQuartz §iIron §jNetherite §mRedstone §nCopper §pMaterial Gold §qEmerald §sDiamond §tLapis §uAmethyst §vResin §wParty Blue");
               }
@@ -149,8 +149,8 @@ function normalizeName(tag) {
 function searchPlayer(targetPlayer) {
   let searchName = targetPlayer.trim().toLowerCase();
   // find the online Player object matching the string
-  if (searchName.includes(".")) {
-    searchName = searchName.replace(".", "(") + ")";
+  if (searchName.includes("")) {
+    searchName = searchName.replace("", "(") + ")";
   } 
   const players = world.getAllPlayers();
   // check for exact full-name match first player_a or player_a(1) and only using a to search
@@ -233,7 +233,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
       },
       (origin, teamName, playerName) => {
         const player = origin.sourceEntity;
-        if (!(player instanceof Player)) return { status: CustomCommandStatus.Failure, message: "Only players can run this command." };
+        if (!(player instanceof Player)) return { status: CustomCommandStatus.Failure, message: "Only players can run this command" };
         const teamData = JSON.parse(player.getDynamicProperty(teamName));
         const memberTeamArray = ["Member",teamData[1],teamData[2]];
         if (!teamData) return {
@@ -281,7 +281,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
 
         if (!(player instanceof Player)) return { 
           status: CustomCommandStatus.Failure, 
-          message: "Only players can run this command." 
+          message: "Only players can run this command" 
         };
 
         if (!world.getDynamicProperty(teamName)) return { 
@@ -388,7 +388,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         let player = origin.sourceEntity;
         if (!(player instanceof Player)) return{
           status: CustomCommandStatus.Failure,
-          message: "Only players can run this command.",
+          message: "Only players can run this command",
         }
         let matchedTag = player.getTags().find((tag) => checkTag(tag) && normalizeName(tag).toLowerCase() === normalizeName(teamName).toLowerCase());
         const colorCode = matchedTag.substring(matchedTag.indexOf("§"),matchedTag.indexOf("§")+2);
@@ -442,12 +442,12 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         let player = origin.sourceEntity;
         if (!(player instanceof Player)) return{
           status: CustomCommandStatus.Failure,
-          message: "Only players can run this command.",
+          message: "Only players can run this command",
         }
         const validTags = player.getTags().filter((tag) => checkTag(tag));
         if (validTags.length === 0) return{
           status: CustomCommandStatus.Failure,
-          message: "You aren't in any teams.",
+          message: "You aren't in any teams",
         }
         system.run(() => {
           for (const tag of validTags) {
@@ -482,7 +482,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         let player = origin.sourceEntity;
         if (!(player instanceof Player)) return{
           status: CustomCommandStatus.Failure,
-          message: "Only players can run this command.",
+          message: "Only players can run this command",
         }
         let tagColor = new Map();
         /* !!! sorting alphabetically results in no color formatting when being printed
@@ -498,7 +498,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         }
         if (tagColor.size === 0) return{
           status: CustomCommandStatus.Failure,
-          message: "You are not in any teams.",
+          message: "You are not in any teams",
         }
         const sortedMap = new Map([...tagColor].sort((a, b) => a[0].localeCompare(b[0]))); // use 0 bc its sorting based off values (the names)
         const result = Array.from(sortedMap)
@@ -527,7 +527,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         let player = origin.sourceEntity;
         if (!(player instanceof Player)) return{
           status: CustomCommandStatus.Failure,
-          message: "Only players can run this command.",
+          message: "Only players can run this command",
         }
         let playerList = [];
         for (const player of world.getAllPlayers()) {
