@@ -342,6 +342,10 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         let playerList = [];
         const player = origin.sourceEntity;
         const worldTeamList = world.getDynamicPropertyIds();
+        if (!player.getDynamicProperty(teamName)) return {
+            status: CustomCommandStatus.Failure,
+            message: `You aren't in team [${teamName}]`
+          }
         if (!worldTeamList.includes(teamName)) return {
             status: CustomCommandStatus.Failure,
             message: `Team [${teamName}] isn't a valid team`
