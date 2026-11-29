@@ -268,7 +268,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
   customCommandRegistry.registerCommand(
       {
           name: "chat:remove",
-          description: "Removes an online player to your team",
+          description: "Removes an online player from your team",
           permissionLevel: CommandPermissionLevel.Any,
           cheatsRequired: false,
           mandatoryParameters: [
@@ -278,32 +278,45 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
       },
       (origin, teamName, playerName) => {
         const player = origin.sourceEntity;
-        if (!(player instanceof Player)) return { status: CustomCommandStatus.Failure, message: "Only players can run this command." };
-        const leaderTag = player.getTags().find((tag) => tag === ("*" + teamName) || (tag.startsWith("*§") && tag.substring(3) === teamName))
-        if (!leaderTag) return {
+
+        if (!(player instanceof Player)) return { 
+          status: CustomCommandStatus.Failure, 
+          message: "Only players can run this command." 
+        };
+
+        if (!world.getDynamicProperty(teamName)) return { 
+          status: CustomCommandStatus.Failure, 
+          message: `[${teamName}] doesn't exist.` 
+        };
+
+        const leaderTag = JSON.parse(player.getDynamicProperty(teamName))[0];
+
+        if (leaderTag !== "Leader") return {
           status: CustomCommandStatus.Failure,
-          message: `You dont own [${teamName}] or it doesn't exist`
+          message: `You don't own [${teamName}]`
         }
+
         const targetPlayer = searchPlayer(playerName);
+
         if (!targetPlayer) return {
           status: CustomCommandStatus.Failure,
-          message: `Player "${playerName}" is not online`
-        }
-        let colorCode = leaderTag.substring(1,3);
-        
-        if (!colorCode.includes("§")) {
-          colorCode = "";
+          message: `Player "${playerName}" is not online or doesn't exist`
         }
 
-        if (targetPlayer.hasTag("*"+colorCode+teamName)) return { 
+        let colorCode = JSON.parse(player.getDynamicProperty(teamName))[1];
+
+        if (JSON.parse(targetPlayer.getDynamicProperty(teamName))[0] === "Leader") return { 
           status: CustomCommandStatus.Failure, 
-          message: `Target player is you. Use chat:leave [${teamName}] instead` };
-        if (!targetPlayer.hasTag(colorCode+teamName)) return { 
+          message: `Target player is you. Use chat:leave [${teamName}] instead` 
+        };
+
+        if (!targetPlayer.getDynamicProperty(teamName)) return { 
           status: CustomCommandStatus.Failure, 
-          message: `Target player is not in [${teamName}]` };
+          message: `Target player is not in [${teamName}]` 
+        };
+
         system.run(() => {
-          targetPlayer.removeTag(leaderTag.substring(1));
-
+          targetPlayer.setDynamicProperty(teamName,undefined);
           targetPlayer.sendMessage(`You have been removed from ${colorCode}[${teamName}]`);
           player.sendMessage(`You have successfully removed ${targetPlayer.name} from ${colorCode}[${teamName}]§r`);
         })
