@@ -404,6 +404,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
             for (const targetPlayer of world.getAllPlayers()) {
               if (targetPlayer.getDynamicProperty(teamName)) {
                 targetPlayer.setDynamicProperty(teamName,undefined);
+                world.setDynamicProperty(teamName,undefined);
                 targetPlayer.sendMessage(`Team has been disbanded by ${player.name}`);
               }
             }
@@ -457,6 +458,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
               for (const targetPlayer of world.getAllPlayers()) {
                 if (targetPlayer.getDynamicProperty(teamName)) {
                   targetPlayer.setDynamicProperty(teamName,undefined);
+                  world.setDynamicProperty(teamName,undefined);
                   targetPlayer.sendMessage(`${teamName} has been disbanded by ${player.name}`);
                 }
               }
