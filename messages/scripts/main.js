@@ -388,29 +388,27 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           ]
       },
       (origin, teamName) => {
-        let player = origin.sourceEntity;
+        const player = origin.sourceEntity;
         if (!(player instanceof Player)) return{
           status: CustomCommandStatus.Failure,
           message: "Only players can run this command",
         }
-        let matchedTag = player.getTags().find((tag) => checkTag(tag) && normalizeName(tag).toLowerCase() === normalizeName(teamName).toLowerCase());
-        const colorCode = matchedTag.substring(matchedTag.indexOf("§"),matchedTag.indexOf("§")+2);
-        if (!matchedTag) return{
+        if (!player.getDynamicProperty(teamName)) return{
           status: CustomCommandStatus.Failure,
           message: `You aren't in [${teamName}]`,
         }
-        const isLeader = matchedTag.startsWith("*");
-
+        const colorCode = JSON.parse(player.getDynamicProperty(teamName))[1];
         system.run(() => {
-          if (isLeader) {
-            for (const memPlayer of world.getAllPlayers()) {
-              if (memPlayer.hasTag(matchedTag.substring(1))) {
-                memPlayer.removeTag(matchedTag.substring(1));
-                memPlayer.sendMessage(`Team has been disbanded by ${player.name}`);
+          // checks if player does not have the leader tag
+          if (JSON.parse(player.getDynamicProperty(teamName))[0] === "Leader") {
+            for (const targetPlayer of world.getAllPlayers()) {
+              if (targetPlayer.getDynamicProperty(teamName)) {
+                targetPlayer.setDynamicProperty(teamName,undefined);
+                targetPlayer.sendMessage(`Team has been disbanded by ${player.name}`);
               }
             }
           } 
-          player.removeTag(matchedTag);
+          player.setDynamicProperty(teamName,undefined);
           player.sendMessage(`You have successfully been removed from ${colorCode}[${teamName}]§r`);
         })
         return { status: CustomCommandStatus.Success };
