@@ -528,19 +528,19 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           ]
       },
       (origin,teamName) => {
-        let player = origin.sourceEntity;
+        const player = origin.sourceEntity;
         if (!(player instanceof Player)) return{
           status: CustomCommandStatus.Failure,
           message: "Only players can run this command",
         }
         let playerList = [];
-        for (const player of world.getAllPlayers()) {
-          if (player.getTags().find((tag) => normalizeName(tag) === teamName)) {
-            playerList.push(player.name);
+        for (const targetPlayer of world.getAllPlayers()) {
+          if (targetPlayer.getDynamicProperty(teamName)) {
+            playerList.push(targetPlayer.name);
           }     
         }
         system.run(() => {
-            origin.sourceEntity.sendMessage(`The players in team [${teamName}] are:\n${playerList}`);
+            player.sendMessage(`The players in team [${teamName}] are:\n${playerList}`);
         })
         return { status: CustomCommandStatus.Success };
       }
