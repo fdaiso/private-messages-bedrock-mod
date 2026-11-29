@@ -6,7 +6,6 @@ import {
     system,
     Player
 } from "@minecraft/server";
-/// BRO PLEASE DO SOME SYSTEM DESGIN THIS IS SO AHH 😭😭
 
 
 
