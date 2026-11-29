@@ -440,29 +440,30 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           cheatsRequired: false,
       },
       (origin) => {
-        let player = origin.sourceEntity;
-        if (!(player instanceof Player)) return{
+        const player = origin.sourceEntity;
+        if (!(player instanceof Player)) return {
           status: CustomCommandStatus.Failure,
           message: "Only players can run this command",
         }
-        const validTags = player.getTags().filter((tag) => checkTag(tag));
-        if (validTags.length === 0) return{
+        const teamList = player.getDynamicPropertyIds();
+        if (teamList.length === 0) return {
           status: CustomCommandStatus.Failure,
           message: "You aren't in any teams",
         }
         system.run(() => {
-          for (const tag of validTags) {
-            if (tag.startsWith("*")) {
-              for (const memPlayer of world.getAllPlayers()) {
-                if (memPlayer.hasTag(tag.substring(1))) {
-                  memPlayer.removeTag(tag.substring(1));
-                  memPlayer.sendMessage(`${tag.substring(1)} has been disbanded by ${player.name}`);
+          for (const teamName of teamList) {
+            // checks for leader status
+            if (JSON.parse(player.getDynamicProperty(teamName))[0] === "Leader") {
+              for (const targetPlayer of world.getAllPlayers()) {
+                if (targetPlayer.getDynamicProperty(teamName)) {
+                  targetPlayer.setDynamicProperty(teamName,undefined);
+                  targetPlayer.sendMessage(`${teamName} has been disbanded by ${player.name}`);
                 }
               }
 
             }
-            player.removeTag(tag);
-            player.sendMessage(`You have successfully been removed from ${tag}`);
+            player.setDynamicProperty(teamName,undefined);
+            player.sendMessage(`You have successfully been removed from ${teamName}`);
           }
           origin.sourceEntity.sendMessage(`You have successfully been removed from all teams`);
         })
