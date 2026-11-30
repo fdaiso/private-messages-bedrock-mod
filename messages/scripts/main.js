@@ -161,11 +161,11 @@ function isPlayerLeader(player,teamTag) {
 }
 
 function generateID() {
-  const base36 = "abcdefghijklmnopqrstuvwxyz1234567890";
+  const base36 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890";
   let id = "";
   let pos = "";
-  for (let i=0; i<8;i++){
-    pos = Math.ceil(Math.random()*37);
+  for (let i=0; i<16;i++){
+    pos = Math.ceil(Math.random()*63);
     id += base36.charAt(pos);
   }
   return id;
@@ -201,9 +201,9 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           return { status: CustomCommandStatus.Failure, 
           message: "Team already exists" }
         const player = origin.sourceEntity;
-        const teamUUID = generateID();
-        const playerTeamArray = ["Leader",colorMap.get(color),teamUUID]; 
-        const worldTeamArray = [teamUUID]; 
+        const teamID = generateID();
+        const playerTeamArray = ["Leader",colorMap.get(color),teamID]; 
+        const worldTeamArray = [teamID]; 
         world.setDynamicProperty(teamName,JSON.stringify(worldTeamArray));
         player.setDynamicProperty(teamName,JSON.stringify(playerTeamArray));
         const parsedData = JSON.parse(player.getDynamicProperty(teamName));
@@ -441,21 +441,23 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           status: CustomCommandStatus.Failure,
           message: "You aren't in any teams",
         }
+        let colorCode = "";
 
         for (const teamName of teamList) {
           // checks for leader status
           if (JSON.parse(player.getDynamicProperty(teamName))[0] === "Leader") {
+            colorCode = JSON.parse(player.getDynamicProperty(teamName))[1];
             for (const targetPlayer of world.getAllPlayers()) {
               if (targetPlayer.getDynamicProperty(teamName)) {
                 targetPlayer.setDynamicProperty(teamName,undefined);
                 world.setDynamicProperty(teamName,undefined);
-                targetPlayer.sendMessage(`${teamName} has been disbanded by ${player.name}`);
+                targetPlayer.sendMessage(`${colorCode}[${teamName}]§r has been disbanded by ${player.name}`);
               }
             }
 
           }
           player.setDynamicProperty(teamName,undefined);
-          player.sendMessage(`You have successfully been removed from ${teamName}`);
+          player.sendMessage(`You have successfully been removed from ${colorCode}[${teamName}]§r`);
         }
         player.sendMessage(`You have successfully been removed from all teams`);
         return { status: CustomCommandStatus.Success };
