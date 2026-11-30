@@ -168,10 +168,15 @@ function isPlayerLeader(player,teamTag) {
   }
 }
 
-function generateUUID() {
-  //lwky js make your own atp
-  const hexadecimal = "abcdef1234567890";
-  return hexadecimal;
+function generateID() {
+  const base36 = "abcdefghijklmnopqrstuvwxyz1234567890";
+  let id = "";
+  let pos = "";
+  for (let i=0; i<8;i++){
+    pos = Math.ceil(Math.random()*37);
+    id += base36.charAt(pos);
+  }
+  return id;
 }
 /*
 function isPlayerTeam(player, teamTag) {
@@ -204,7 +209,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           return { status: CustomCommandStatus.Failure, 
           message: "Team already exists" }
         const player = origin.sourceEntity;
-        const teamUUID = generateUUID();
+        const teamUUID = generateID();
         const playerTeamArray = ["Leader",colorMap.get(color),teamUUID]; 
         const worldTeamArray = [teamUUID]; 
         world.setDynamicProperty(teamName,JSON.stringify(worldTeamArray));
