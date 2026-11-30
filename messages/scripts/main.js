@@ -539,13 +539,3 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
       }
   );
 });
-
-// This procedure is placed in root context of a script file.
-for (const player of world.getAllPlayers()) {
-  player.sendMessage(`Hello ${player.name}!`);
-}
-
-world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-  if (!initialSpawn) return;
-  player.sendMessage(`Hello ${player.name}!`);
-});
