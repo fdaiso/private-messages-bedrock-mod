@@ -518,6 +518,10 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
       },
       (origin,teamName) => {
         const player = origin.sourceEntity;
+        if (!player.getDynamicProperty(teamName)) return{
+          status: CustomCommandStatus.Failure,
+          message: `You are not in team [${teamName}]`,
+        }
         if (!(player instanceof Player)) return{
           status: CustomCommandStatus.Failure,
           message: "Only players can run this command",
@@ -528,7 +532,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
             playerList.push(targetPlayer.name);
           }     
         }
-        player.sendMessage(`The players in team [${teamName}] are:\n${playerList}`);
+        player.sendMessage(`Players in team ${JSON.parse(player.getDynamicProperty(teamName))[1]}[${teamName}]§r:\n${playerList}`);
         return { status: CustomCommandStatus.Success };
       }
   );
