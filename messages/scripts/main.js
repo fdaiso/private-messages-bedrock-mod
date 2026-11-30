@@ -28,37 +28,30 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         },
         (origin, colorhelp) => {
             const player = origin.sourceEntity;
-            if (!(player instanceof Player)) {
-                return {
+            if (!(player instanceof Player))  return {
                     status: CustomCommandStatus.Failure,
                     message: "Only players can run this command",
                 };
+            if (!colorhelp) {
+              player.sendMessage(`§l=== Private Chat & Team Commands Help ===`);
+              player.sendMessage("§e/chat:help §7- Displays this help menu");
+              player.sendMessage("§e/chat:dm <target> <message> §7- Privately messages a player");
+              player.sendMessage("§e/chat:create <teamName> [color] §7- Creates a team with you as a leader with an optional color");
+              player.sendMessage("§e/chat:add <teamName> <playerName> §7- Adds an online player to your team §o(Leaders only)§r§7");
+              player.sendMessage("§e/chat:kick <teamName> <playerName> §7- Kicks an online player from your team §o(Leaders only)§r§7");
+              player.sendMessage("§e/chat:tm <teamName> <message> §7- Sends a private message to your team");
+              player.sendMessage("§e/chat:leave <teamName> §7- Leaves a team §o(Disbands it if you're the leader)§r§7");
+              player.sendMessage("§e/chat:leaveall §7- Leaves or disbands all teams you are in");
+              player.sendMessage("§e/chat:teamlist §7- Lists your teams §o(* indicates you are the leader)§r§7");
+              player.sendMessage("§e/chat:listplayers <teamName> §7- Lists online members in a team");
+              
+              player.sendMessage("§b§l--- Short Player Name Feature ---");
+              player.sendMessage("§7Commands like §fchat:dm§7 and §fchat:add§7 feature smart lookup:");
+              player.sendMessage("§7§fSuffix/Last Letter: §7If a player's name contains an underscore (e.g. §eplayer_a§7), you can type just §ea§7");
+              player.sendMessage("§7§fDot Conversion: §7Typing a dot (§eA.2§7) automatically maps to parentheses for a player. (§eA(2)§7)");
+            } else {
+              player.sendMessage("§0Black §1Dark Blue §2Dark Green §3Dark Aqua §4Dark Red §5Dark Purple §6Gold §7Gray §8Dark Gray §9Blue §aGreen §bAqua §cRed §dLight Purple §eYellow §fWhite §gMinecoin Gold §hQuartz §iIron §jNetherite §mRedstone §nCopper §pMaterial Gold §qEmerald §sDiamond §tLapis §uAmethyst §vResin §wParty Blue");
             }
-
-            system.run(() => {
-              if (!colorhelp) {
-                player.sendMessage(`§l=== Private Chat & Team Commands Help ===`);
-                player.sendMessage("§e/chat:help §7- Displays this help menu");
-                player.sendMessage("§e/chat:dm <target> <message> §7- Privately messages a player");
-                player.sendMessage("§e/chat:create <teamName> [color] §7- Creates a team with you as a leader with an optional color");
-                player.sendMessage("§e/chat:add <teamName> <playerName> §7- Adds an online player to your team §o(Leaders only)§r§7");
-                player.sendMessage("§e/chat:kick <teamName> <playerName> §7- Kicks an online player from your team §o(Leaders only)§r§7");
-                player.sendMessage("§e/chat:tm <teamName> <message> §7- Sends a private message to your team");
-                player.sendMessage("§e/chat:leave <teamName> §7- Leaves a team §o(Disbands it if you're the leader)§r§7");
-                player.sendMessage("§e/chat:leaveall §7- Leaves or disbands all teams you are in");
-                player.sendMessage("§e/chat:teamlist §7- Lists your teams §o(* indicates you are the leader)§r§7");
-                player.sendMessage("§e/chat:listplayers <teamName> §7- Lists online members in a team");
-                
-                player.sendMessage("§b§l--- Short Player Name Feature ---");
-                player.sendMessage("§7Commands like §fchat:dm§7 and §fchat:add§7 feature smart lookup:");
-                player.sendMessage("§7§fSuffix/Last Letter: §7If a player's name contains an underscore (e.g. §eplayer_a§7), you can type just §ea§7");
-                player.sendMessage("§7§fDot Conversion: §7Typing a dot (§eA.2§7) automatically maps to parentheses for a player. (§eA(2)§7)");
-              } else {
-                player.sendMessage("§0Black §1Dark Blue §2Dark Green §3Dark Aqua §4Dark Red §5Dark Purple §6Gold §7Gray §8Dark Gray §9Blue §aGreen §bAqua §cRed §dLight Purple §eYellow §fWhite §gMinecoin Gold §hQuartz §iIron §jNetherite §mRedstone §nCopper §pMaterial Gold §qEmerald §sDiamond §tLapis §uAmethyst §vResin §wParty Blue");
-              }
-                
-            });
-
             return { status: CustomCommandStatus.Success };
         }
     );
@@ -81,6 +74,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
             
         },
         (origin, targetPlayer, message) => {
+            const player = origin.sourceEntity;
             let searchName = targetPlayer.trim().toLowerCase();
             // find the online Player object matching the string
             const matchedPlayer = searchPlayer(targetPlayer);
@@ -92,10 +86,8 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
             }
             const senderName = origin.sourceEntity?.name ?? "Server";
     
-            system.run(() => {
-              origin.sourceEntity.sendMessage(`§7§oSent "${message}" to <${matchedPlayer.name}>`);
-              matchedPlayer.sendMessage(`§7[${senderName} -> You]: §f${message}`);
-            });
+            player.sendMessage(`§7§oSent "${message}" to <${matchedPlayer.name}>`);
+            matchedPlayer.sendMessage(`§7[${senderName} -> You]: §f${message}`);
             return { status: CustomCommandStatus.Success };
           }
     );
@@ -216,9 +208,8 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         player.setDynamicProperty(teamName,JSON.stringify(playerTeamArray));
         const parsedData = JSON.parse(player.getDynamicProperty(teamName));
         const colorCode = parsedData[1];
-        system.run(() => {
-          origin.sourceEntity.sendMessage(`You have successfully created ${colorCode}[${teamName}]§r`);
-        })
+
+        player.sendMessage(`You have successfully created ${colorCode}[${teamName}]§r`);
         return { status: CustomCommandStatus.Success };
       }
   );
@@ -260,10 +251,9 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           message: `You are already in [${teamName}]` 
         };
         targetPlayer.setDynamicProperty(teamName,JSON.stringify(memberTeamArray));
-        system.run(() => {
-          targetPlayer.sendMessage(`You have been added to ${colorCode}[${teamName}]§r`);
-          player.sendMessage(`§7§oYou have successfully added ${targetPlayer.name} to ${colorCode}[${teamName}]§7§o.§r`);
-        })
+
+        targetPlayer.sendMessage(`You have been added to ${colorCode}[${teamName}]§r`);
+        player.sendMessage(`§7§oYou have successfully added ${targetPlayer.name} to ${colorCode}[${teamName}]§7§o.§r`);
         return { status: CustomCommandStatus.Success };
       }
   );
@@ -319,11 +309,9 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           message: `Target player is not in [${teamName}]` 
         };
 
-        system.run(() => {
-          targetPlayer.setDynamicProperty(teamName,undefined);
-          targetPlayer.sendMessage(`You have been kicked from ${colorCode}[${teamName}]`);
-          player.sendMessage(`You have successfully kicked ${targetPlayer.name} from ${colorCode}[${teamName}]§r`);
-        })
+        targetPlayer.setDynamicProperty(teamName,undefined);
+        targetPlayer.sendMessage(`You have been kicked from ${colorCode}[${teamName}]`);
+        player.sendMessage(`You have successfully kicked ${targetPlayer.name} from ${colorCode}[${teamName}]§r`);
         return { status: CustomCommandStatus.Success };
       }
   );
@@ -373,9 +361,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           leaderAlert = "§l{TEAM LEADER} ";
         }
         
-        system.run(() => {
-          playerList.forEach((playerToMessage) => playerToMessage.sendMessage(`${leaderAlert}<${player.name}>§r -> ${colorCode} [${teamName}]: ${message}`));
-        })
+        playerList.forEach((playerToMessage) => playerToMessage.sendMessage(`${leaderAlert}<${player.name}>§r -> ${colorCode} [${teamName}]: ${message}`));
         return { status: CustomCommandStatus.Success };
       }
   );
@@ -403,20 +389,19 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           message: `You aren't in [${teamName}]`,
         }
         const colorCode = JSON.parse(player.getDynamicProperty(teamName))[1];
-        system.run(() => {
-          // checks if player does not have the leader tag
-          if (JSON.parse(player.getDynamicProperty(teamName))[0] === "Leader") {
-            for (const targetPlayer of world.getAllPlayers()) {
-              if (targetPlayer.getDynamicProperty(teamName)) {
-                targetPlayer.setDynamicProperty(teamName,undefined);
-                world.setDynamicProperty(teamName,undefined);
-                targetPlayer.sendMessage(`Team has been disbanded by ${player.name}`);
-              }
+
+        // checks if player does not have the leader tag
+        if (JSON.parse(player.getDynamicProperty(teamName))[0] === "Leader") {
+          for (const targetPlayer of world.getAllPlayers()) {
+            if (targetPlayer.getDynamicProperty(teamName)) {
+              targetPlayer.setDynamicProperty(teamName,undefined);
+              world.setDynamicProperty(teamName,undefined);
+              targetPlayer.sendMessage(`Team has been disbanded by ${player.name}`);
             }
-          } 
-          player.setDynamicProperty(teamName,undefined);
-          player.sendMessage(`You have successfully been removed from ${colorCode}[${teamName}]§r`);
-        })
+          }
+        } 
+        player.setDynamicProperty(teamName,undefined);
+        player.sendMessage(`You have successfully been removed from ${colorCode}[${teamName}]§r`);
         return { status: CustomCommandStatus.Success };
       }
   );
@@ -456,24 +441,23 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           status: CustomCommandStatus.Failure,
           message: "You aren't in any teams",
         }
-        system.run(() => {
-          for (const teamName of teamList) {
-            // checks for leader status
-            if (JSON.parse(player.getDynamicProperty(teamName))[0] === "Leader") {
-              for (const targetPlayer of world.getAllPlayers()) {
-                if (targetPlayer.getDynamicProperty(teamName)) {
-                  targetPlayer.setDynamicProperty(teamName,undefined);
-                  world.setDynamicProperty(teamName,undefined);
-                  targetPlayer.sendMessage(`${teamName} has been disbanded by ${player.name}`);
-                }
-              }
 
+        for (const teamName of teamList) {
+          // checks for leader status
+          if (JSON.parse(player.getDynamicProperty(teamName))[0] === "Leader") {
+            for (const targetPlayer of world.getAllPlayers()) {
+              if (targetPlayer.getDynamicProperty(teamName)) {
+                targetPlayer.setDynamicProperty(teamName,undefined);
+                world.setDynamicProperty(teamName,undefined);
+                targetPlayer.sendMessage(`${teamName} has been disbanded by ${player.name}`);
+              }
             }
-            player.setDynamicProperty(teamName,undefined);
-            player.sendMessage(`You have successfully been removed from ${teamName}`);
+
           }
-          origin.sourceEntity.sendMessage(`You have successfully been removed from all teams`);
-        })
+          player.setDynamicProperty(teamName,undefined);
+          player.sendMessage(`You have successfully been removed from ${teamName}`);
+        }
+        player.sendMessage(`You have successfully been removed from all teams`);
         return { status: CustomCommandStatus.Success };
       }
   );
@@ -515,9 +499,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         const result = Array.from(sortedMap)
           .map(([key, value]) => `${value}${key}`) // since values are color codes, you would need to put values before keys
           .join(',');
-        system.run(() => {
-            origin.sourceEntity.sendMessage(`§o§7* are teams you the leader of:§r\n{${result}§r}`);
-        })
+        player.sendMessage(`§o§7* are teams you the leader of:§r\n{${result}§r}`);
         return { status: CustomCommandStatus.Success };
       }
   );
@@ -546,10 +528,18 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
             playerList.push(targetPlayer.name);
           }     
         }
-        system.run(() => {
-            player.sendMessage(`The players in team [${teamName}] are:\n${playerList}`);
-        })
+        player.sendMessage(`The players in team [${teamName}] are:\n${playerList}`);
         return { status: CustomCommandStatus.Success };
       }
   );
+});
+
+// This procedure is placed in root context of a script file.
+for (const player of world.getAllPlayers()) {
+  player.sendMessage(`Hello ${player.name}!`);
+}
+
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+  if (!initialSpawn) return;
+  player.sendMessage(`Hello ${player.name}!`);
 });
