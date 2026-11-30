@@ -396,7 +396,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
             if (targetPlayer.getDynamicProperty(teamName)) {
               targetPlayer.setDynamicProperty(teamName,undefined);
               world.setDynamicProperty(teamName,undefined);
-              targetPlayer.sendMessage(`Team has been disbanded by ${player.name}`);
+              targetPlayer.sendMessage(`${colorCode}[${teamName}]§r has been disbanded by ${player.name}`);
             }
           }
         } 
