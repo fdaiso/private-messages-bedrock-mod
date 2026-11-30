@@ -483,28 +483,30 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           cheatsRequired: false,
       },
       (origin) => {
-        let player = origin.sourceEntity;
+        const player = origin.sourceEntity;
         if (!(player instanceof Player)) return{
           status: CustomCommandStatus.Failure,
           message: "Only players can run this command",
         }
-        let tagColor = new Map();
+        let teamMap = new Map();
         /* !!! sorting alphabetically results in no color formatting when being printed
         basically we could create a map for each team and its respective color code
         the normalized team name would enter the key while the color code would be the value
         then we would sort the array
         then we would apply the color codes to the messages so that they are colored for the viewer
         */
-        for (const tag of player.getTags()) {
-          if (checkTag(tag)) {
-            tagColor.set("["+tag.slice(0,tag.indexOf('§')) +tag.slice(tag.indexOf('§')+2) + "]§r",tag.slice(tag.indexOf('§'),tag.indexOf('§')+2));
-          }     
+        for (const teamName of player.getDynamicPropertyIds()) {
+          let teamLeaderSymbol = "";
+          if (JSON.parse(player.getDynamicProperty(teamName))[0] === "Leader") {
+            teamLeaderSymbol = "*";
+          }
+          teamMap.set("["+teamLeaderSymbol+teamName+"]§r",JSON.parse(player.getDynamicProperty(teamName))[1]);
         }
-        if (tagColor.size === 0) return{
+        if (teamMap.size === 0) return{
           status: CustomCommandStatus.Failure,
           message: "You are not in any teams",
         }
-        const sortedMap = new Map([...tagColor].sort((a, b) => a[0].localeCompare(b[0]))); // use 0 bc its sorting based off values (the names)
+        const sortedMap = new Map([...teamMap].sort((a, b) => a[0].localeCompare(b[0]))); // use 0 bc its sorting based off values (the names)
         const result = Array.from(sortedMap)
           .map(([key, value]) => `${value}${key}`) // since values are color codes, you would need to put values before keys
           .join(',');
