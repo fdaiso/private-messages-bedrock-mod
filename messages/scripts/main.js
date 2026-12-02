@@ -539,3 +539,42 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
       }
   );
 });
+
+world.afterEvents.playerSpawn.subscribe((eventData) => {
+  let { player } = eventData;
+
+  const playerTeamNameArray = player.getDynamicPropertyIds();
+  const worldTeamNameArray = world.getDynamicPropertyIds();
+
+  const worldTeamIDArray = [];
+  for (const teamName of worldTeamNameArray) {
+    worldTeamIDArray.push(JSON.parse(world.getDynamicProperty(teamName))[0]);
+  }
+
+  const playerTeamIDArray = [];
+  for (const teamName of playerTeamNameArray) {
+    playerTeamIDArray.push(JSON.parse(player.getDynamicProperty(teamName))[2]);
+  }
+  // add all ids to remove in a single list to allow for them to be removed all at once and prevent errors with race conditions
+  const idsToRemove = [];
+  for (const id of playerTeamIDArray) {
+    if (!worldTeamIDArray.includes(id)) {
+      idsToRemove.push(id);
+    }
+  }
+
+  // removes them all at once
+  system.runTimeout(() => {
+    for (const id of idsToRemove) {
+      const teamToRemove = player.getDynamicPropertyIds().find((teamNameToFind) => 
+        JSON.parse(player.getDynamicProperty(teamNameToFind))[2] === id
+      );
+
+      if (teamToRemove) {
+        const teamData = JSON.parse(player.getDynamicProperty(teamToRemove));
+        player.setDynamicProperty(teamToRemove, undefined);
+        player.sendMessage(`${teamData[1]}[${teamToRemove}]§r was disbanded while you were offline`);
+      }
+    }
+  }, 60)
+});
