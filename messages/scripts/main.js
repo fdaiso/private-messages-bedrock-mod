@@ -140,8 +140,8 @@ function normalizeName(tag) {
 function searchPlayer(targetPlayer) {
   let searchName = targetPlayer.trim().toLowerCase();
   // find the online Player object matching the string
-  if (searchName.includes("")) {
-    searchName = searchName.replace("", "(") + ")";
+  if (searchName.includes(".")) {
+    searchName = searchName.replace(".", "(") + ")";
   } 
   const players = world.getAllPlayers();
   // check for exact full-name match first player_a or player_a(1) and only using a to search
