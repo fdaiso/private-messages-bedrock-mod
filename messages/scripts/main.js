@@ -35,11 +35,11 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
             if (!colorhelp) {
               player.sendMessage(`§l=== Private Chat & Team Commands Help ===`);
               player.sendMessage("§e/chat:help §7- Displays this help menu");
-              player.sendMessage("§e/chat:dm <target> <message> §7- Privately messages a player");
+              player.sendMessage("§e/chat:dm <target> <message> §7- Privately messages a player (surround your message in quotation marks if its multiple words. Ex. \"mutiple word message\")");
               player.sendMessage("§e/chat:create <teamName> [color] §7- Creates a team with you as a leader with an optional color");
               player.sendMessage("§e/chat:add <teamName> <playerName> §7- Adds an online player to your team §o(Leaders only)§r§7");
               player.sendMessage("§e/chat:kick <teamName> <playerName> §7- Kicks an online player from your team §o(Leaders only)§r§7");
-              player.sendMessage("§e/chat:tm <teamName> <message> §7- Sends a private message to your team");
+              player.sendMessage("§e/chat:tm <teamName> <message> §7- Sends a private message to your team (surround your message in quotation marks if its multiple words. Ex. \"mutiple word message\")");
               player.sendMessage("§e/chat:leave <teamName> §7- Leaves a team §o(Disbands it if you're the leader)§r§7");
               player.sendMessage("§e/chat:leaveall §7- Leaves or disbands all teams you are in");
               player.sendMessage("§e/chat:teamlist §7- Lists your teams §o(* indicates you are the leader)§r§7");
