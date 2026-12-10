@@ -1,0 +1,25 @@
+{
+    "format_version": 2,
+    "header": {
+        "name": "Private Messages",
+        "description": "Allows for private messaging by using /dm <player> or team messaging (use /chat:help for more info)",
+        "min_engine_version": [1, 21, 100],
+        "uuid": "271221a4-49c8-245d-b272-278045dce9ef",
+        "version": "1.6.6"
+    },
+    "modules": [
+        {
+            "type": "script",
+            "language": "javascript",
+            "entry": "scripts/main.js",
+            "uuid": "f3887c5c-713e-44f0-ab3d-204338b1f7f8",
+            "version": "1.0.0"
+        }
+    ],
+    "dependencies": [
+        {
+            "module_name": "@minecraft/server",
+            "version": "2.7.0" 
+        }
+    ]
+}
