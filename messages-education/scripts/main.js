@@ -160,6 +160,41 @@ function isPlayerLeader(player,teamTag) {
   }
 }
 
+function parseData(str, index) {
+  const array = JSON.parse(str);
+  return array[index];
+}
+
+function returnTeamStatus(player, team) {
+  const str = player.getDynamicProperty(team);
+  const value = parseData(str,0);
+  return value;
+}
+
+function returnColorCode(player, team) {
+  const str = player.getDynamicProperty(team);
+  const value = parseData(str,1);
+  return value;
+}
+
+function returnTeamID(player, team) {
+  const str = player.getDynamicProperty(team);
+  const value = parseData(str,2);
+  return value;
+}
+
+function returnWorldID(team) {
+  const str = world.getDynamicProperty(team);
+  const value = parseData(str,0);
+  return value;
+}
+
+function returnTeamRoster(team) {
+  const str = world.getDynamicProperty(team);
+  const value = parseData(str,1);
+  return value;
+}
+
 function generateID() {
   const base36 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890";
   let id = "";
@@ -203,11 +238,10 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         const player = origin.sourceEntity;
         const teamID = generateID();
         const playerTeamArray = ["Leader",colorMap.get(color),teamID]; 
-        const worldTeamArray = [teamID]; 
+        const worldTeamArray = [teamID, [player.nameTag]]; 
         world.setDynamicProperty(teamName,JSON.stringify(worldTeamArray));
         player.setDynamicProperty(teamName,JSON.stringify(playerTeamArray));
-        const parsedData = JSON.parse(player.getDynamicProperty(teamName));
-        const colorCode = parsedData[1];
+        const colorCode = returnColorCode(player,teamName);
 
         player.sendMessage(`You have successfully created ${colorCode}[${teamName}]§r`);
         return { status: CustomCommandStatus.Success };
@@ -229,14 +263,12 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
       (origin, teamName, playerName) => {
         const player = origin.sourceEntity;
         if (!(player instanceof Player)) return { status: CustomCommandStatus.Failure, message: "Only players can run this command" };
-        const teamData = JSON.parse(player.getDynamicProperty(teamName));
-        const memberTeamArray = ["Member",teamData[1],teamData[2]];
-        if (!teamData) return {
+        if (!player.getDynamicProperty(teamName)) return {
           status: CustomCommandStatus.Failure,
           message: `[${teamName}] doesn't exist`
         }
         // [0] - member/leader, [1] = colorCode, [2] = uuid
-        if (teamData[0] !== "Leader") return {
+        if (returnTeamStatus(player,teamName) !== "Leader") return {
           status: CustomCommandStatus.Failure,
           message: `You don't own [${teamName}]`
         }
@@ -245,11 +277,14 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           status: CustomCommandStatus.Failure,
           message: `Player "${targetPlayer}" is not online`
         }
-        const colorCode = teamData[1];
+        
         if (targetPlayer.getDynamicProperty(teamName)) return {
           status: CustomCommandStatus.Failure, 
           message: `You are already in [${teamName}]` 
         };
+        
+        const memberTeamArray = ["Member",returnColorCode(player,teamName),returnTeamID(player,teamName)];
+        const colorCode = returnColorCode(player,teamName);
         targetPlayer.setDynamicProperty(teamName,JSON.stringify(memberTeamArray));
 
         targetPlayer.sendMessage(`You have been added to ${colorCode}[${teamName}]§r`);
@@ -283,7 +318,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           message: `[${teamName}] doesn't exist.` 
         };
 
-        const leaderTag = JSON.parse(player.getDynamicProperty(teamName))[0];
+        const leaderTag = returnTeamStatus(player,teamName);
 
         if (leaderTag !== "Leader") return {
           status: CustomCommandStatus.Failure,
@@ -297,9 +332,9 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           message: `Player "${playerName}" is not online or doesn't exist`
         }
 
-        let colorCode = JSON.parse(player.getDynamicProperty(teamName))[1];
+        const colorCode = returnColorCode(player,teamName);
 
-        if (JSON.parse(targetPlayer.getDynamicProperty(teamName))[0] === "Leader") return { 
+        if (returnTeamStatus(targetPlayer,teamName) === "Leader") return { 
           status: CustomCommandStatus.Failure, 
           message: `Target player is you. Use chat:leave [${teamName}] instead` 
         };
@@ -351,13 +386,11 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           }
         }
 
-        const leaderStatus = JSON.parse(player.getDynamicProperty(teamName))[0];
+        const leaderStatus = returnTeamStatus(player,teamName);
         let leaderAlert = "";
-        const colorCode = JSON.parse(player.getDynamicProperty(teamName))[1];
+        const colorCode = returnColorCode(player,teamName);
 
-        if (leaderStatus !== "Leader") {
-          leaderAlert = "";
-        } else {
+        if (leaderStatus === "Leader") {
           leaderAlert = "§l{TEAM LEADER} ";
         }
         
@@ -388,10 +421,10 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           status: CustomCommandStatus.Failure,
           message: `You aren't in [${teamName}]`,
         }
-        const colorCode = JSON.parse(player.getDynamicProperty(teamName))[1];
+        const colorCode = returnColorCode(player,teamName);
 
         // checks if player does not have the leader tag
-        if (JSON.parse(player.getDynamicProperty(teamName))[0] === "Leader") {
+        if (returnTeamStatus(player,teamName) === "Leader") {
           for (const targetPlayer of world.getAllPlayers()) {
             if (targetPlayer.getDynamicProperty(teamName)) {
               targetPlayer.setDynamicProperty(teamName,undefined);
@@ -445,8 +478,8 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
 
         for (const teamName of teamList) {
           // checks for leader status
-          if (JSON.parse(player.getDynamicProperty(teamName))[0] === "Leader") {
-            colorCode = JSON.parse(player.getDynamicProperty(teamName))[1];
+          if (returnTeamStatus(player,teamName) === "Leader") {
+            colorCode = returnColorCode(player,teamName);
             for (const targetPlayer of world.getAllPlayers()) {
               if (targetPlayer.getDynamicProperty(teamName)) {
                 targetPlayer.setDynamicProperty(teamName,undefined);
@@ -486,12 +519,13 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         then we would sort the array
         then we would apply the color codes to the messages so that they are colored for the viewer
         */
+       let teamLeaderSymbol = "";
         for (const teamName of player.getDynamicPropertyIds()) {
-          let teamLeaderSymbol = "";
-          if (JSON.parse(player.getDynamicProperty(teamName))[0] === "Leader") {
+          teamLeaderSymbol = "";
+          if (JSON.parse(returnTeamStatus(player,teamName) === "Leader")) {
             teamLeaderSymbol = "*";
           }
-          teamMap.set("["+teamLeaderSymbol+teamName+"]§r",JSON.parse(player.getDynamicProperty(teamName))[1]);
+          teamMap.set("["+teamLeaderSymbol+teamName+"]§r",returnColorCode(player,teamName));
         }
         if (teamMap.size === 0) return{
           status: CustomCommandStatus.Failure,
@@ -553,7 +587,7 @@ world.afterEvents.playerSpawn.subscribe((eventData) => {
 
   const playerTeamIDArray = [];
   for (const teamName of playerTeamNameArray) {
-    playerTeamIDArray.push(JSON.parse(player.getDynamicProperty(teamName))[2]);
+    playerTeamIDArray.push(returnTeamID(player,teamName));
   }
   // add all ids to remove in a single list to allow for them to be removed all at once and prevent errors with race conditions
   const idsToRemove = [];
@@ -567,7 +601,7 @@ world.afterEvents.playerSpawn.subscribe((eventData) => {
   system.runTimeout(() => {
     for (const id of idsToRemove) {
       const teamToRemove = player.getDynamicPropertyIds().find((teamNameToFind) => 
-        JSON.parse(player.getDynamicProperty(teamNameToFind))[2] === id
+        returnTeamID(player,teamNameToFind) === id
       );
 
       if (teamToRemove) {
