@@ -527,6 +527,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           }
           teamMap.set("["+teamLeaderSymbol+teamName+"]§r",returnColorCode(player,teamName));
         }
+       
         if (teamMap.size === 0) return{
           status: CustomCommandStatus.Failure,
           message: "You are not in any teams",
@@ -568,7 +569,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
             playerList.push(targetPlayer.name);
           }     
         }
-        player.sendMessage(`Players in team ${JSON.parse(player.getDynamicProperty(teamName))[1]}[${teamName}]§r:\n${playerList}`);
+        player.sendMessage(`Players in team ${returnColorCode(player,teamName)}[${teamName}]§r:\n${playerList}`);
         return { status: CustomCommandStatus.Success };
       }
   );
